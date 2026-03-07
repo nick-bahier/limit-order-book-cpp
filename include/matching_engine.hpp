@@ -14,8 +14,7 @@ namespace lob
     // This wrapper exists mainly to keep main.cpp clean:
     // - main creates engine, calls run_simulation()
     // - the engine owns threads + config
-    //
-    // It’s also an easy place to put constexpr defaults + a small benchmark.
+
     template <PriceType PriceT>
     class MatchingEngine
     {
@@ -26,7 +25,7 @@ namespace lob
 
         struct Config
         {
-            // constexpr defaults (nice for "compile-time config" item)
+            // constexpr defaults
             static constexpr std::size_t kDefaultThreads = 4;
             static constexpr std::size_t kDefaultOrdersPerThread = 50'000;
 
@@ -44,7 +43,7 @@ namespace lob
         {
         }
 
-        // Not copyable (threads + atomics make copying confusing)
+        // Not copyable
         MatchingEngine(const MatchingEngine&) = delete;
         MatchingEngine& operator=(const MatchingEngine&) = delete;
 
@@ -58,7 +57,7 @@ namespace lob
         // - each thread submits random orders
         // - optionally call match periodically
         //
-        // Returns elapsed time (so main can print "benchmark-ish" results)
+        // Returns elapsed time
         std::chrono::nanoseconds run_simulation(bool do_matching = true)
         {
             using clock = std::chrono::steady_clock;
@@ -90,16 +89,12 @@ namespace lob
     private:
         void worker(std::size_t thread_index, bool do_matching)
         {
-            // Thread-local RNG so threads don’t fight over shared state
             std::mt19937_64 rng(static_cast<std::uint64_t>(
                 0xC0FFEEULL + 101ULL * thread_index));
 
             std::uniform_int_distribution<int> side_dist(0, 1);
             std::uniform_int_distribution<std::uint64_t> qty_dist(cfg_.min_qty, cfg_.max_qty);
 
-            // For price: if PriceT is integral, this is fine.
-            // If PriceT is floating, also fine for a toy sim.
-            // I’m keeping it simple to focus on C++ features.
             std::uniform_int_distribution<long long> px_dist(
                 static_cast<long long>(cfg_.min_price),
                 static_cast<long long>(cfg_.max_price));
@@ -114,7 +109,7 @@ namespace lob
 
                 order_type o{id, side, px, qty};
 
-                // optional: tag some orders to show unique_ptr ownership works
+
                 if ((i % 10'000) == 0)
                 {
                     o.set_tag("thread=" + std::to_string(thread_index));

@@ -17,7 +17,6 @@
 
 namespace lob
 {
-    // A small "trade" record is useful for debugging and for a quick benchmark.
     template <typename PriceT>
     struct Trade
     {
@@ -28,8 +27,6 @@ namespace lob
     };
 
     // OrderBook is templated so PriceType can be int, double, fixed-point, etc
-    // The lecture on template compilation: if something isn't used, it won't compile,
-    // but I still constrain PriceT to keep errors clean
     template <PriceType PriceT>
     class OrderBook
     {
@@ -64,8 +61,6 @@ namespace lob
             book[order.price()].push_back(std::move(order));
         }
 
-        // In a class project, cancel can be simplified.
-        // This does a linear scan, which is fine for correctness + learning focus.
         bool cancel(id_type id)
         {
             std::unique_lock lock(mutex_);
@@ -98,14 +93,11 @@ namespace lob
                 auto& bid_q = best_bid_it->second;
                 auto& ask_q = best_ask_it->second;
 
-                // Match front-of-queue orders first to simulate time priority
-                // (simple "price-time priority" idea)
                 auto& buy = bid_q.front();
                 auto& sell = ask_q.front();
 
                 const std::uint64_t qty = std::min(buy.qty(), sell.qty());
 
-                // Use the ask price as the trade price (common convention in simple sims)
                 trades.push_back(Trade<PriceT>{
                     .buy_id = buy.id(),
                     .sell_id = sell.id(),
@@ -144,8 +136,6 @@ namespace lob
             return trades;
         }
 
-        // Snapshot is a "reader" operation: shared lock
-        // This lets multiple readers run concurrently
         struct SnapshotLevel
         {
             PriceT price{};
@@ -182,8 +172,6 @@ namespace lob
             return s;
         }
 
-        // Pretty print using operator<< on Snapshot
-        // This keeps the class API clean and makes grading easier
         friend std::ostream& operator<<(std::ostream& os, const OrderBook& ob)
         {
             const auto snap = ob.snapshot(10);

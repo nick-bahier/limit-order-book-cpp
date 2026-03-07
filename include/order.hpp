@@ -14,12 +14,7 @@ namespace lob
         Sell
     };
 
-    // Move-only Order:
-    // The lecture slides pushed move semantics + ownership.
-    // I made Order move-only on purpose so the "ownership transfer" is visible.
-    //
-    // Note: in real systems you might copy Orders around; here the point is
-    // to demonstrate rule-of-five thinking + safe ownership.
+
     template <typename PriceT>
     class Order final
     {
@@ -31,8 +26,6 @@ namespace lob
         {
         }
 
-        // Optional "payload" just to have a realistic unique_ptr example
-        // and demonstrate exclusive ownership
         void set_tag(std::string tag)
         {
             tag_ = std::make_unique<std::string>(std::move(tag));
@@ -47,7 +40,7 @@ namespace lob
         Order(const Order&) = delete;
         Order& operator=(const Order&) = delete;
 
-        // Allow moves (noexcept helps containers like std::vector/deque)
+        // Allow moves
         Order(Order&&) noexcept = default;
         Order& operator=(Order&&) noexcept = default;
 
@@ -63,7 +56,7 @@ namespace lob
         // Reduce quantity when matched
         void reduce(std::uint64_t amount) noexcept
         {
-            // In this toy sim, I assume amount <= qty_ (enforced by matcher)
+            // In this toy sim, I assume amount <= qty_
             qty_ -= amount;
         }
 
@@ -73,12 +66,10 @@ namespace lob
         PriceT price_{};
         std::uint64_t qty_{0};
 
-        // Demonstrates RAII + exclusive ownership
+
         std::unique_ptr<std::string> tag_{};
     };
 
-    // Printing helpers (operator overloading was on your list)
-    // I keep the heavy formatting out of the class itself
     const char* to_string(Side s) noexcept;
 
     template <typename PriceT>

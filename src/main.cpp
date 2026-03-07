@@ -19,11 +19,8 @@ int main()
 {
     using PriceT = int; // easy for maps + comparisons, and good for a class project
 
-    // I’m using the engine wrapper to keep main() readable and keep concurrency
-    // mostly encapsulated (which is a clean design choice)
     lob::MatchingEngine<PriceT>::Config cfg;
 
-    // You can tweak these if runtime is too slow/fast
     cfg.num_threads = 4;
     cfg.orders_per_thread = 50'000;
     cfg.min_price = 95;
@@ -47,9 +44,6 @@ int main()
     // Print a snapshot (operator<< on OrderBook calls snapshot() which uses shared_lock)
     std::cout << engine.book() << "\n";
 
-    // ------------------------------------------------------------
-    // Optional comparison: "single-thread" baseline
-    // ------------------------------------------------------------
     // For a fair comparison we make a new engine with 1 thread and same workload total.
     // Total orders ~ threads * orders_per_thread, so we preserve that.
     lob::MatchingEngine<PriceT>::Config cfg_single = cfg;
@@ -66,7 +60,7 @@ int main()
     std::cout << "Elapsed: " << std::fixed << std::setprecision(3)
               << ns_to_ms(elapsed_st) << " ms\n";
 
-    // Speedup (avoid divide-by-zero just in case)
+
     if (elapsed_mt.count() > 0)
     {
         const double speedup = static_cast<double>(elapsed_st.count()) /
@@ -74,7 +68,7 @@ int main()
         std::cout << "Approx speedup: " << std::setprecision(2) << speedup << "x\n";
     }
 
-    // Another snapshot to show output still works (and to make it easy for grading)
+
     std::cout << "\nFinal snapshot (single-thread run):\n";
     std::cout << engine_single.book() << "\n";
 
